@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir & Inventaris Premium 🏪</title>
+    <style>
+        /* --- CSS UTAMA & TEKNIS SWITCH MODE --- */
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { margin: 0; padding: 0; background-color: #f7fafc; color: #2d3748; padding-bottom: 70px; transition: all 0.3s ease; }
+        
+        /* Mode Potret (Default) */
+        .container { max-width: 500px; margin: 0 auto; padding: 15px; display: flex; flex-direction: column; }
+        
+        /* Mode Lanskap (Dipicu Class .mode-landscape) */
+        body.mode-landscape { padding-bottom: 0; padding-left: 80px; }
+        body.mode-landscape .container { max-width: 100%; padding: 20px; }
+        body.mode-landscape .nav-bottom { 
+            bottom: 0; left: 0; top: 0; width: 80px; height: 100vh; 
+            flex-direction: column; justify-content: center; border-top: none; border-right: 1px solid #e2e8f0;
+        }
+        body.mode-landscape .nav-item { font-size: 11px; padding: 15px 0; }
+
+        /* Header & Top Bar */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; background-color: #fff; padding: 12px 16px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 15px; }
+        .top-bar h3 { margin: 0; font-size: 18px; color: #1a202c; }
+        .btn-mode { background-color: #edf2f7; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px; color: #4a5568; }
+
+        /* KURS SETTING CARD */
+        .kurs-card { background-color: #fff; padding: 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); margin-bottom: 15px; }
+        .kurs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 5px; }
+        .kurs-card label { font-size: 12px; font-weight: 700; color: #718096; }
+        .kurs-card input { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 10px; font-weight: 600; margin-top: 4px; }
+
+        /* TAB MANAGEMENT */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* CARD STYLE */
+        .card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); margin-bottom: 20px; }
+        h4 { margin-top: 0; margin-bottom: 15px; color: #2d3748; font-size: 16px; border-bottom: 2px solid #edf2f7; padding-bottom: 8px; }
+
+        /* FORM COMPONENT */
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #4a5568; margin-bottom: 4px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 14px; }
+
+        /* BUTTONS */
+        .btn-prime { width: 100%; background-color: #3182ce; color: white; border: none; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-prime:hover { background-color: #2b6cb0; }
+        .btn-success { width: 100%; background-color: #38a169; color: white; border: none; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+        /* LIST ITEM & STOCK BADGE */
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #f7fafc; }
+        .item-info { display: flex; flex-direction: column; }
+        .item-name { font-weight: 600; font-size: 15px; }
+        .item-meta { font-size: 12px; color: #a0aec0; margin-top: 2px; }
+        .badge-stock { padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; text-align: center; }
+        .stock-ready { background-color: #e6fffa; color: #234e52; }
+        .stock-empty { background-color: #fff5f5; color: #9b2c2c; }
+
+        /* SHOPPING CART AREA */
+        .cart-item { display: flex; justify-content: space-between; align-items: center; background:#f7fafc; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; }
+        .btn-add-cart { background-color: #ebf8ff; color: #2b6cb0; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-add-cart:disabled { background-color: #edf2f7; color: #a0aec0; cursor: not-allowed; }
+
+        /* TOTAL CHECKOUT BOX */
+        .checkout-box { background: #edf2f7; padding: 15px; border-radius: 14px; margin-top: 15px; }
+        .checkout-title { font-weight: 700; font-size: 13px; color: #4a5568; margin-bottom: 10px; text-align: center; }
+        .coin-option { background: white; padding: 10px; border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; border: 2px solid transparent; cursor: pointer; }
+        .coin-option.selected { border-color: #3182ce; background-color: #ebf8ff; }
+
+        /* BRANKAS BANK BOX */
+        .vault-box { padding: 14px; border-radius: 12px; margin-bottom: 10px; font-weight: 700; display: flex; justify-content: space-between; }
+
+        /* NAVIGATION BOTTOM BAR */
+        .nav-bottom { position: fixed; bottom: 0; left: 0; right: 0; height: 65px; background-color: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-around; align-items: center; z-index: 999; }
+        .nav-item { flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #a0aec0; text-decoration: none; font-size: 12px; font-weight: 600; height: 100%; cursor: pointer; }
+        .nav-item.active { color: #3182ce; }
+        .nav-icon { font-size: 20px; margin-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="top-bar">
+        <h3>Toko M.R Pay 🏪</h3>
+        <button class="btn-mode" onclick="toggleScreenMode()">📱 Mode: <span id="lblMode">Potret</span></button>
+    </div>
+
+    <div class="kurs-card">
+        <label>⚙️ SETTING KURS EKONOMI GAME</label>
+        <div class="kurs-grid">
+            <div>
+                <label>1 USD Hari Ini (Rp):</label>
+                <input type="number" id="cfgUsd" value="16000" oninput="hitungKeranjang()">
+            </div>
+            <div>
+                <label>Rupiah Pembeli (Rp):</label>
+                <input type="number" id="cfgBayar" value="0" placeholder="Uang masuk" oninput="hitungKeranjang()">
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-kasir" class="tab-content active">
+        <div class="card">
+            <h4>🛍️ Pilih Menu / Barang Pembeli</h4>
+            <div id="kasir-list-barang"></div>
+        </div>
+
+        <div class="card" style="background-color: #fff;">
+            <h4>🛒 Struk Keranjang Belanja</h4>
+            <div id="cart-list">
+                <p style="text-align: center; color: #a0aec0; font-size: 14px;">Belum ada pesanan.</p>
+            </div>
+            
+            <div id="checkout-area" style="display: none;">
+                <div class="checkout-box">
+                    <div class="checkout-title">PILIH MATA UANG UNTUK BAYAR:</div>
+                    <div class="coin-option" id="opt-kredit" onclick="pilihKoinBayar('kredit')">
+                        <span>🪙 Kredit:</span> <span id="val-kredit">0</span>
+                    </div>
+                    <div class="coin-option" id="opt-red" onclick="pilihKoinBayar('red')">
+                        <span>🔴 Red Star:</span> <span id="val-red">0</span>
+                    </div>
+                    <div class="coin-option" id="opt-golden" onclick="pilihKoinBayar('golden')">
+                        <span>🟡 Golden Star:</span> <span id="val-golden">0</span>
+                    </div>
+                </div>
+                <button class="btn-success" style="margin-top: 15px;" onclick="selesaiBayarAction()">Selesai Bayar 👍</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-gudang" class="tab-content">
+        <div class="card">
+            <h4>🆕 Tambah / Daftarkan Barang Baru</h4>
+            <div class="form-group">
+                <label>Nama Barang / Menu:</label>
+                <input type="text" id="pNama" placeholder="Misal: Es Krim Milo">
+            </div>
+            <div class="form-group">
+                <label>Kategori:</label>
+                <select id="pKategori">
+                    <option value="Makanan/Minuman">🍔 Makanan / Minuman</option>
+                    <option value="Barang Toko">📦 Barang / Mainan</option>
+                    <option value="Hotel/Kamar">🏨 Sewa Kamar Hotel</option>
+                    <option value="Kaset/Hiburan">💿 Kaset / Hiburan</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Harga Dasar Rupiah (Rp):</label>
+                <input type="number" id="pHarga" placeholder="Misal: 3000">
+            </div>
+            <div class="form-group">
+                <label>Jumlah Stok Awal:</label>
+                <input type="number" id="pStok" placeholder="Misal: 10">
+            </div>
+            <button class="btn-prime" onclick="gudangTambahBarang()">Masukkan ke Gudang 📥</button>
+        </div>
+
+        <div class="card">
+            <h4>📦 Update & Cek Stok Gudang Saat Ini</h4>
+            <div id="gudang-list-barang"></div>
+        </div>
+    </div>
+
+    <div id="tab-bank" class="tab-content">
+        <div class="card">
+            <h4>🏦 Isi Brankas Keuangan Toko</h4>
+            <div class="vault-box" style="background-color: #e6fffa; color: #234e52; border-left: 5px solid #319795;">
+                <span>🪙 Total Kredit:</span> <span id="vKredit">0 Kredit</span>
+            </div>
+            <div class="vault-box" style="background-color: #fffaf0; color: #7b341e; border-left: 5px solid #dd6b20;">
+                <span>🔴 Total Red Star:</span> <span id="vRed">0 Star</span>
+            </div>
+            <div class="vault-box" style="background-color: #fffff0; color: #744210; border-left: 5px solid #d69e2e;">
+                <span>🟡 Total Golden Star:</span> <span id="vGolden">0 Star</span>
+            </div>
+            <button class="btn-prime" style="background-color: #e53e3e; margin-top: 15px;" onclick="resetSemuaData()">⚠️ Reset Semua Data Toko</button>
+        </div>
+    </div>
+</div>
+
+<div class="nav-bottom">
+    <div class="nav-item active" id="nav-kasir-btn" onclick="pindahTab('kasir')">
+        <span class="nav-icon">🛒</span><span>Kasir</span>
+    </div>
+    <div class="nav-item" id="nav-gudang-btn" onclick="pindahTab('gudang')">
+        <span class="nav-icon">📦</span><span>Gudang</span>
+    </div>
+    <div class="nav-item" id="nav-bank-btn" onclick="pindahTab('bank')">
+        <span class="nav-icon">🏦</span><span>Brankas</span>
+    </div>
+</div>
+
+<script>
+// --- CORE DATA JAVASCRIPT & LOCAL STORAGE ---
+let dataToko = JSON.parse(localStorage.getItem('dataTokoRumahan')) || {
+    brankas: { kredit: 0, red: 0, golden: 0 },
+    gudang: [
+        { id: 1, nama: "Nasi Goreng Spesial", kategori: "Makanan/Minuman", harga: 3000, stok: 5 },
+        { id: 2, nama: "Kaset Game Retro", kategori: "Kaset/Hiburan", harga: 5000, stok: 2 },
+        { id: 3, nama: "Sewa Kamar VIP Suite", kategori: "Hotel/Kamar", harga: 10000, stok: 0 }
+    ]
+};
+
+// SEKARANG BERBENTUK ARRAY BIAR BISA MENAMPUNG BANYAK BARANG SEKALIGUS!
+let listKeranjangBelanja = [];
+let jenisKoinDipilih = 'kredit';
+
+function simpanKeStorage() {
+    localStorage.setItem('dataTokoRumahan', JSON.stringify(dataToko));
+}
+
+// --- FUNGSI NAVIGASI TAB ---
+function pindahTab(namaTab) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById('tab-' + namaTab).classList.add('active');
+    document.getElementById('nav-' + namaTab + '-btn').classList.add('active');
+    
+    renderAplikasi();
+}
+
+// --- FUNGSI SWITCH SCREEN MODE (POTRET / LANSKAP) ---
+function toggleScreenMode() {
+    let body = document.body;
+    let lbl = document.getElementById('lblMode');
+    if (body.classList.contains('mode-landscape')) {
+        body.classList.remove('mode-landscape');
+        lbl.innerText = "Potret";
+    } else {
+        body.classList.add('mode-landscape');
+        lbl.innerText = "Lanskap";
+    }
+}
+
+// --- RENDERING TAMPILAN SISTEM ---
+function renderAplikasi() {
+    // 1. Tampilkan Saldo Brankas Bank Toko
+    document.getElementById('vKredit').innerText = dataToko.brankas.kredit + " Kredit";
+    document.getElementById('vRed').innerText = dataToko.brankas.red + " Star";
+    document.getElementById('vGolden').innerText = dataToko.brankas.golden + " Star";
+
+    // 2. Render List Gudang (Tab Kelola Stok)
+    let gList = document.getElementById('gudang-list-barang');
+    gList.innerHTML = "";
+    dataToko.gudang.forEach(item => {
+        let statusBadge = item.stok > 0 ? `<span class="badge-stock stock-ready">Ready: ${item.stok}</span>` : `<span class="badge-stock stock-empty">❌ Stok Habis</span>`;
+        gList.innerHTML += `
+            <div class="item-row">
+                <div class="item-info">
+                    <span class="item-name">${item.nama}</span>
+                    <span class="item-meta">${item.kategori} | Rp${item.harga.toLocaleString('id-ID')}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    ${statusBadge}
+                    <button style="padding:4px 8px; border-radius:6px; background:#edf2f7; border:none; font-weight:bold; cursor:pointer;" onclick="gudangTambahSatuStok(${item.id})">+</button>
+                    <button style="padding:4px 8px; border-radius:6px; background:#fff5f5; color:#e53e3e; border:none; font-weight:bold; cursor:pointer;" onclick="gudangHapusBarang(${item.id})">🗑️</button>
+                </div>
+            </div>`;
+    });
+
+    // 3. Render Menu Jual Kasir (Tab Belanja)
+    let kList = document.getElementById('kasir-list-barang');
+    kList.innerHTML = "";
+    dataToko.gudang.forEach(item => {
+        // Hitung sisa stok yang bisa dipesan setelah dikurangi jumlah di keranjang berjalan
+        let itemDiKeranjang = listKeranjangBelanja.find(x => x.idBarang === item.id);
+        let qtyDiKeranjang = itemDiKeranjang ? itemDiKeranjang.qty : 0;
+        let sisaStokTersedia = item.stok - qtyDiKeranjang;
+
+        let isHabis = sisaStokTersedia <= 0;
+        let btnText = isHabis ? "❌ Habis" : "Pesan 🛒";
+        kList.innerHTML += `
+            <div class="item-row">
+                <div class="item-info">
+                    <span class="item-name">${item.nama}</span>
+                    <span class="item-meta">Rp${item.harga.toLocaleString('id-ID')} | Sisa Stok: ${sisaStokTersedia}</span>
+                </div>
+                <button class="btn-add-cart" ${isHabis ? 'disabled' : ''} onclick="kasirPesanBarang(${item.id})">${btnText}</button>
+            </div>`;
+    });
+
+    hitungKeranjang();
+}
+
+// --- LOGIKA TRANSAKSI KASIR (FIXED: BISA MULTI BARANG) ---
+function kasirPesanBarang(id) {
+    let item = dataToko.gudang.find(x => x.id === id);
+    if(item) {
+        let itemDiKeranjang = listKeranjangBelanja.find(x => x.idBarang === id);
+        let qtyDiKeranjang = itemDiKeranjang ? itemDiKeranjang.qty : 0;
+
+        // Validasi agar tidak memesan melebihi stok gudang
+        if (qtyDiKeranjang < item.stok) {
+            if (itemDiKeranjang) {
+                itemDiKeranjang.qty += 1;
+            } else {
+                listKeranjangBelanja.push({ idBarang: id, qty: 1 });
+            }
+            renderAplikasi();
+        }
+    }
+}
+
+function hitungKeranjang() {
+    let cartArea = document.getElementById('cart-list');
+    let checkoutArea = document.getElementById('checkout-area');
+    
+    if (listKeranjangBelanja.length === 0) {
+        cartArea.innerHTML = `<p style="text-align: center; color: #a0aec0; font-size: 14px;">Belum ada pesanan.</p>`;
+        checkoutArea.style.display = "none";
+        return;
+    }
+
+    // Hitung total harga otomatis dari seluruh isi list keranjang belanjaan
+    let totalRupiahBarang = 0;
+    cartArea.innerHTML = "";
+
+    listKeranjangBelanja.forEach((itemKeranjang, index) => {
+        let itemGudang = dataToko.gudang.find(x => x.id === itemKeranjang.idBarang);
+        if (itemGudang) {
+            let subTotal = itemGudang.harga * itemKeranjang.qty;
+            totalRupiahBarang += subTotal;
+
+            cartArea.innerHTML += `
+                <div class="cart-item">
+                    <div>
+                        <strong>${itemGudang.nama} (x${itemKeranjang.qty})</strong><br>
+                        <span style="color:#718096;">Subtotal: Rp${subTotal.toLocaleString('id-ID')}</span>
+                    </div>
+                    <button style="background:none; border:none; color:#e53e3e; font-weight:bold; cursor:pointer;" onclick="hapusItemKeranjang(${index})">❌</button>
+                </div>
+            `;
+        }
+    });
+
+    let inputRupiah = parseFloat(document.getElementById('cfgBayar').value) || 0;
+    
+    // Jika input rupiah pembeli diisi manual di atas, pakai nominal itu. Jika 0, pakai akumulasi total belanja.
+    let rupiahFinal = inputRupiah > 0 ? inputRupiah : totalRupiahBarang;
+
+    // Tampilkan rangkuman total rupiah di bagian bawah struk keranjang
+    cartArea.innerHTML += `
+        <div style="margin-top: 10px; padding-top: 10px; border-top: 2px dashed #e2e8f0; font-weight: bold; text-align: right; font-size: 15px;">
+            Total Nilai Hitung: Rp${rupiahFinal.toLocaleString('id-ID')}
+        </div>
+    `;
+
+    // Ambil settingan konversi koin dollar hari ini
+    let kursUsd = parseFloat(document.getElementById('cfgUsd').value) || 16000;
+    let faktorKurs = 16000 / kursUsd;
+
+    // Hitung konversi koin mentah
+    let rawKredit = rupiahFinal / (500 / faktorKurs);
+    let rawRed = rupiahFinal / (1000 / faktorKurs);
+    let rawGolden = rupiahFinal / (2000 / faktorKurs);
+
+    // Pembulatan otomatis kelipatan 0.5 terdekat
+    let bulatKredit = Math.round(rawKredit * 2) / 2;
+    let bulatRed = Math.round(rawRed * 2) / 2;
+    let bulatGolden = Math.round(rawGolden * 2) / 2;
+
+    // Tampilkan nilai tukar koin di tombol pilihan koin
+    document.getElementById('val-kredit').innerText = bulatKredit.toFixed(1).replace('.0', '') + " Kredit";
+    document.getElementById('val-red').innerText = bulatRed.toFixed(1).replace('.0', '') + " Star";
+    document.getElementById('val-golden').innerText = bulatGolden.toFixed(1).replace('.0', '') + " Star";
+
+    checkoutArea.style.display = "block";
+    refreshVisualKoinPilihan();
+}
+
+function hapusItemKeranjang(index) {
+    listKeranjangBelanja.splice(index, 1);
+    renderAplikasi();
+}
+
+function pilihKoinBayar(jenis) {
+    jenisKoinDipilih = jenis;
+    refreshVisualKoinPilihan();
+}
+
+function refreshVisualKoinPilihan() {
+    document.getElementById('opt-kredit').classList.remove('selected');
+    document.getElementById('opt-red').classList.remove('selected');
+    document.getElementById('opt-golden').classList.remove('selected');
+    document.getElementById('opt-' + jenisKoinDipilih).classList.add('selected');
+}
+
+function batalBelanja() {
+    listKeranjangBelanja = [];
+    renderAplikasi();
+}
+
+function selesaiBayarAction() {
+    if (listKeranjangBelanja.length === 0) return;
+
+    // Validasi ulang seluruh isi stok sebelum memotong database
+    for (let itemKeranjang of listKeranjangBelanja) {
+        let itemGudang = dataToko.gudang.find(x => x.id === itemKeranjang.idBarang);
+        if (!itemGudang || itemGudang.stok < itemKeranjang.qty) {
+            alert(`Gagal bayar! Stok untuk [${itemGudang ? itemGudang.nama : 'Produk'}] mendadak tidak cukup.`);
+            return;
+        }
+    }
+
+    // Ambil nilai nominal koin yang tercantum di layar
+    let teksKoin = document.getElementById('val-' + jenisKoinDipilih).innerText;
+    let jumlahKoin = parseFloat(teksKoin);
+
+    // PROSES CUT: Potong seluruh stok barang sesuai jumlah pembelian masing-masing
+    listKeranjangBelanja.forEach(itemKeranjang => {
+        let itemGudang = dataToko.gudang.find(x => x.id === itemKeranjang.idBarang);
+        if (itemGudang) {
+            itemGudang.stok -= itemKeranjang.qty;
+        }
+    });
+
+    // Tambahkan koin ke dalam Brankas Keuangan Utama Toko
+    dataToko.brankas[jenisKoinDipilih] += jumlahKoin;
+
+    simpanKeStorage();
+    batalBelanja(); // Bersihkan isi keranjang belanja secara massal otomatis
+    
+    alert(`✅ Pembayaran Berhasil! Brankas Toko bertambah +${jumlahKoin} ${jenisKoinDipilih.toUpperCase()}. Seluruh stok barang toko berhasil diperbarui.`);
+}
+
+// --- LOGIKA GUDANG (TAMBAH / UPDATE / HAPUS STOK) ---
+function gudangTambahBarang() {
+    let nama = document.getElementById('pNama').value.trim();
+    let kategori = document.getElementById('pKategori').value;
+    let harga = parseFloat(document.getElementById('pHarga').value);
+    let stok = parseInt(document.getElementById('pStok').value);
+
+    if(!nama || isNaN(harga) || isNaN(stok)) {
+        alert("Lengkapi data barang barunya dulu ya! 📋");
+        return;
+    }
+
+    let idBaru = dataToko.gudang.length > 0 ? Math.max(...dataToko.gudang.map(x => x.id)) + 1 : 1;
+    dataToko.gudang.push({ id: idBaru, nama: nama, kategori: kategori, harga: harga, stok: stok });
+    
+    simpanKeStorage();
+    renderAplikasi();
+
+    // Kosongkan form input kembali
+    document.getElementById('pNama').value = "";
+    document.getElementById('pHarga').value = "";
+    document.getElementById('pStok').value = "";
+    alert("🎉 Barang baru berhasil didaftarkan ke gudang!");
+}
+
+function gudangTambahSatuStok(id) {
+    let item = dataToko.gudang.find(x => x.id === id);
+    if (item) {
+        item.stok += 1;
+        simpanKeStorage();
+        renderAplikasi();
+    }
+}
+
+function gudangHapusBarang(id) {
+    if(confirm("Yakin mau menghapus produk ini dari menu toko?")) {
+        dataToko.gudang = dataToko.gudang.filter(x => x.id !== id);
+        listKeranjangBelanja = listKeranjangBelanja.filter(x => x.idBarang !== id);
+        simpanKeStorage();
+        renderAplikasi();
+    }
+}
+
+function resetSemuaData() {
+    if(confirm("Peringatan! Ini akan menghapus semua saldo brankas dan mereset ulang seluruh stok gudang ke pengaturan awal. Lanjutkan?")) {
+        localStorage.removeItem('dataTokoRumahan');
+        location.reload();
+    }
+}
+
+// Jalankan sistem kasir pertama kali di browser
+renderAplikasi();
+</script>
+
+</body>
+</html>
+
